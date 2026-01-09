@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nested World v2</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="terminal">
+        <!-- Header -->
+        <div class="term-row header">
+            <span class="border-char">┌</span>
+            <span class="border-fill"></span>
+            <span class="panel-title">NESTED WORLD</span>
+            <span class="border-fill"></span>
+            <span class="border-char">┐</span>
+        </div>
+
+        <!-- Main area - split view -->
+        <div id="main-area">
+            <!-- World Panel -->
+            <div id="world-panel" class="panel">
+                <div class="panel-header term-row">
+                    <span class="border-char">├</span>
+                    <span class="border-fill"></span>
+                    <span class="panel-title" id="world-title">World</span>
+                    <span class="border-fill"></span>
+                    <span class="border-char">┤</span>
+                </div>
+                <div class="panel-content" id="world-content">
+                    <!-- World nodes rendered here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Detail line -->
+        <div class="term-row detail-divider">
+            <span class="border-char">├</span>
+            <span class="border-fill"></span>
+            <span class="border-char">┤</span>
+        </div>
+        <div class="term-row" id="detail-line">
+            <span class="border-char">│</span>
+            <span class="detail-content" id="detail-content">Select an item to see details</span>
+            <span class="border-char">│</span>
+        </div>
+
+        <!-- Log panel -->
+        <div class="term-row log-divider">
+            <span class="border-char">├</span>
+            <span class="border-fill"></span>
+            <span class="panel-title">Log</span>
+            <span class="border-fill"></span>
+            <span class="border-char">┤</span>
+        </div>
+        <div id="log-panel">
+            <div id="log-content">
+                <!-- Log entries rendered here -->
+            </div>
+        </div>
+
+        <!-- Status bar -->
+        <div class="term-row status-divider">
+            <span class="border-char">├</span>
+            <span class="border-fill"></span>
+            <span class="border-char">┤</span>
+        </div>
+        <div class="term-row" id="status-bar">
+            <span class="border-char">│</span>
+            <span id="time-controls">
+                <span class="time-btn" data-speed="0" title="Pause">⏸</span>
+                <span class="time-btn active" data-speed="1" title="1x">▶</span>
+                <span class="time-btn" data-speed="2" title="2x">▶▶</span>
+                <span class="time-btn" data-speed="4" title="4x">▶▶▶</span>
+            </span>
+            <span class="status-sep">│</span>
+            <span id="tick-display">Tick: <span id="tick-count">0</span></span>
+            <span class="status-sep">│</span>
+            <span id="message-display"></span>
+            <span class="status-fill"></span>
+            <span class="keyboard-hint">
+                <kbd>X</kbd> Action
+                <kbd>Z</kbd> Menu
+                <kbd>P</kbd> Pawns
+                <kbd>L</kbd> Log
+            </span>
+            <span class="status-sep">│</span>
+            <span class="debug-btn" id="debug-btn" title="Debug">[D]</span>
+            <span class="border-char">│</span>
+        </div>
+
+        <!-- Footer -->
+        <div class="term-row footer">
+            <span class="border-char">└</span>
+            <span class="border-fill"></span>
+            <span class="border-char">┘</span>
+        </div>
+    </div>
+
+    <!-- Action Menu (overlay) -->
+    <div class="action-menu hidden" id="action-menu">
+        <div class="action-menu-header term-row">
+            <span class="border-char">┌</span>
+            <span class="border-fill"></span>
+            <span class="panel-title">Actions</span>
+            <span class="border-fill"></span>
+            <span class="border-char">┐</span>
+        </div>
+        <div id="action-menu-content">
+            <!-- Action options rendered here -->
+        </div>
+        <div class="action-menu-footer term-row">
+            <span class="border-char">└</span>
+            <span class="border-fill"></span>
+            <span class="keyboard-hint"><kbd>ESC</kbd> Close</span>
+            <span class="border-fill"></span>
+            <span class="border-char">┘</span>
+        </div>
+    </div>
+
+    <!-- Build Menu (overlay) -->
+    <div class="build-menu hidden" id="build-menu">
+        <div class="build-menu-header term-row">
+            <span class="border-char">┌</span>
+            <span class="border-fill"></span>
+            <span class="panel-title">Build</span>
+            <span class="border-fill"></span>
+            <span class="border-char">┐</span>
+        </div>
+        <div id="build-menu-content">
+            <!-- Build options rendered here -->
+        </div>
+        <div class="build-menu-footer term-row">
+            <span class="border-char">└</span>
+            <span class="border-fill"></span>
+            <span class="keyboard-hint"><kbd>ESC</kbd> Close</span>
+            <span class="border-fill"></span>
+            <span class="border-char">┘</span>
+        </div>
+    </div>
+
+    <script type="module" src="dist/bundle.js"></script>
+</body>
+</html>

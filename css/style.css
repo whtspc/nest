@@ -1,0 +1,781 @@
+/**
+ * Nested World v2 - Terminal UI Styles
+ * Ported from pamdolf-js prototype
+ */
+
+/* Terminal Theme */
+:root {
+    --term-bg: #0a0a0a;
+    --term-fg: #00dd00;
+    --term-dim: #006600;
+    --term-bright: #00ff00;
+    --term-highlight-bg: #003300;
+    --term-border: #004400;
+    --term-yellow: #dddd00;
+    --term-red: #dd0000;
+    --term-cyan: #00dddd;
+    --term-white: #cccccc;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Consolas', 'Monaco', 'Lucida Console', 'Courier New', monospace;
+    font-size: 14px;
+    line-height: 1.4;
+    background: var(--term-bg);
+    color: var(--term-fg);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 1rem;
+}
+
+#terminal {
+    width: 100%;
+    max-width: 80ch;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Border characters */
+.border-char {
+    color: var(--term-border);
+    flex-shrink: 0;
+}
+
+.border-fill {
+    flex: 1;
+    overflow: hidden;
+    color: var(--term-border);
+}
+
+.border-fill::before {
+    content: "────────────────────────────────────────────────────────────────────────────────";
+}
+
+/* Terminal rows */
+.term-row {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.term-row.header,
+.term-row.footer {
+    height: 1.4em;
+}
+
+/* Panel titles */
+.panel-title {
+    color: var(--term-bright);
+    padding: 0 0.5ch;
+    flex-shrink: 0;
+}
+
+/* Main area - split view */
+#main-area {
+    display: flex;
+    flex: 1;
+    min-height: 300px;
+}
+
+/* Panels */
+.panel {
+    display: flex;
+    flex-direction: column;
+}
+
+#world-panel {
+    flex: 1;
+    min-width: 0;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    color: var(--term-border);
+}
+
+.panel-content {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* World content rows */
+.world-row {
+    display: flex;
+    align-items: center;
+    padding: 0 1ch;
+    min-height: 1.4em;
+}
+
+.world-row.selected {
+    background: var(--term-highlight-bg);
+    color: var(--term-bright);
+}
+
+.world-row .prefix {
+    width: 2ch;
+    flex-shrink: 0;
+    color: var(--term-dim);
+}
+
+.world-row.selected .prefix {
+    color: var(--term-bright);
+}
+
+.world-row .icon {
+    width: 2ch;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.world-row .name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.world-row .suffix {
+    flex-shrink: 0;
+    margin-left: 1ch;
+    color: var(--term-dim);
+}
+
+.world-row .action-hint {
+    margin-left: 1ch;
+    color: var(--term-dim);
+}
+
+/* Row type colors - applied to name for visibility */
+.world-row.type-region .name { color: var(--term-yellow); }
+.world-row.type-zone .name { color: var(--term-cyan); }
+.world-row.type-building .name { color: var(--term-bright); }
+.world-row.type-room .name { color: var(--term-fg); }
+.world-row.type-furniture .name { color: #aa88ff; }
+.world-row.type-container .name { color: #ff8844; }
+.world-row.type-item .name { color: var(--term-white); }
+.world-row.type-resource .name { color: var(--term-cyan); }
+.world-row.type-pawn .name { color: var(--term-bright); }
+.world-row.type-stockpile .name { color: var(--term-yellow); }
+
+/* Icons inherit name color */
+.world-row .icon { color: inherit; }
+
+.world-row.nav-up {
+    color: var(--term-dim);
+}
+
+.world-row.depleted {
+    color: var(--term-dim);
+}
+
+.world-row.forbidden .name {
+    color: var(--term-dim);
+}
+
+.forbid-indicator {
+    margin-left: 1ch;
+    flex-shrink: 0;
+}
+
+.forbid-indicator.forbidden {
+    color: var(--term-red);
+}
+
+.forbid-indicator.allowed {
+    color: var(--term-bright);
+}
+
+.harvest-indicator {
+    margin-left: 1ch;
+    flex-shrink: 0;
+}
+
+.harvest-indicator.designated {
+    color: var(--term-yellow);
+}
+
+.harvest-indicator.undesignated {
+    color: var(--term-dim);
+}
+
+/* Left border for world panel rows */
+#world-content .world-row::before {
+    content: "│";
+    color: var(--term-border);
+    margin-right: 0;
+    flex-shrink: 0;
+}
+
+/* Right border for world panel rows */
+#world-content .world-row::after {
+    content: "│";
+    color: var(--term-border);
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+/* Pawns content */
+#pawns-content .pawn-row {
+    padding: 0.25em 1ch;
+    border-bottom: none;
+}
+
+#pawns-content .pawn-row::before {
+    content: "│";
+    color: var(--term-border);
+    position: absolute;
+    right: 0;
+}
+
+.pawn-row {
+    position: relative;
+    padding-right: 2ch;
+}
+
+.pawn-row .pawn-name {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+}
+
+.pawn-row .pawn-icon {
+    color: var(--term-bright);
+}
+
+.pawn-row .pawn-carrying {
+    color: var(--term-cyan);
+    font-size: 0.85em;
+}
+
+.pawn-row .pawn-location {
+    font-size: 0.85em;
+    color: var(--term-dim);
+    margin-left: 2ch;
+}
+
+.pawn-row .pawn-bars {
+    display: flex;
+    gap: 1ch;
+    font-size: 0.9em;
+    color: var(--term-dim);
+}
+
+.pawn-row .pawn-task {
+    font-size: 0.9em;
+    color: var(--term-dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Need bars */
+.bar-label {
+    color: var(--term-dim);
+}
+
+.bar-fill {
+    color: var(--term-fg);
+}
+
+.bar-fill.warning {
+    color: var(--term-yellow);
+}
+
+.bar-fill.danger {
+    color: var(--term-red);
+}
+
+.bar-empty {
+    color: var(--term-border);
+}
+
+/* Right border for pawn panel */
+#pawns-content .pawn-row::after {
+    content: "│";
+    color: var(--term-border);
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+/* Detail line */
+.detail-divider,
+.status-divider {
+    color: var(--term-border);
+}
+
+#detail-line {
+    min-height: 1.4em;
+}
+
+.detail-content {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 1ch;
+    color: var(--term-dim);
+}
+
+/* Status bar */
+#status-bar {
+    min-height: 1.4em;
+    gap: 1ch;
+    padding: 0 1ch;
+}
+
+#time-controls {
+    display: flex;
+    gap: 0.5ch;
+}
+
+.time-btn {
+    color: var(--term-dim);
+    user-select: none;
+}
+
+.time-btn.active {
+    color: var(--term-bright);
+}
+
+.status-sep {
+    color: var(--term-border);
+}
+
+.status-fill {
+    flex: 1;
+}
+
+#tick-display {
+    color: var(--term-dim);
+}
+
+#tick-count {
+    color: var(--term-fg);
+}
+
+#message-display {
+    color: var(--term-yellow);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 1ch;
+    background: var(--term-bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--term-border);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--term-dim);
+}
+
+/* Selection highlight */
+::selection {
+    background: var(--term-fg);
+    color: var(--term-bg);
+}
+
+/* Empty state */
+.empty-message {
+    color: var(--term-dim);
+    padding: 1ch;
+    font-style: italic;
+}
+
+/* Action menu (overlay) */
+.action-menu {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--term-bg);
+    z-index: 100;
+    min-width: 30ch;
+}
+
+.action-menu.hidden {
+    display: none;
+}
+
+.action-menu-header,
+.action-menu-footer {
+    display: flex;
+    align-items: center;
+    color: var(--term-border);
+}
+
+.action-menu-header .panel-title {
+    color: var(--term-bright);
+}
+
+.action-option {
+    display: flex;
+    align-items: center;
+    color: var(--term-fg);
+    padding: 0 1ch;
+    min-height: 1.4em;
+}
+
+.action-option.selected {
+    background: var(--term-highlight-bg);
+    color: var(--term-bright);
+}
+
+.action-option .prefix {
+    width: 2ch;
+    color: var(--term-dim);
+}
+
+.action-option.selected .prefix {
+    color: var(--term-bright);
+}
+
+.action-option .key {
+    width: 3ch;
+    color: var(--term-cyan);
+    text-align: center;
+}
+
+.action-option .name {
+    flex: 1;
+}
+
+.action-option .duration {
+    color: var(--term-dim);
+    margin-left: 1ch;
+}
+
+.action-option.disabled {
+    color: var(--term-dim);
+}
+
+/* Build menu */
+.build-menu {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--term-bg);
+    z-index: 100;
+    min-width: 25ch;
+}
+
+.build-menu.hidden {
+    display: none;
+}
+
+.build-menu-header,
+.build-menu-footer {
+    display: flex;
+    align-items: center;
+    color: var(--term-border);
+}
+
+.build-menu-header .panel-title {
+    color: var(--term-bright);
+}
+
+.build-option {
+    display: flex;
+    align-items: center;
+    color: var(--term-fg);
+    padding: 0 1ch;
+    min-height: 1.4em;
+}
+
+.build-option.selected {
+    background: var(--term-highlight-bg);
+    color: var(--term-bright);
+}
+
+.build-option .prefix {
+    width: 2ch;
+    color: var(--term-dim);
+}
+
+.build-option.selected .prefix {
+    color: var(--term-bright);
+}
+
+.build-option .icon {
+    width: 2ch;
+    color: var(--term-yellow);
+    text-align: center;
+}
+
+.build-option .name {
+    flex: 1;
+    padding-right: 1ch;
+}
+
+.build-option.hint {
+}
+
+.build-option .hint-text {
+    flex: 1;
+    color: var(--term-dim);
+    font-size: 0.9em;
+}
+
+/* Log panel */
+.log-divider {
+    color: var(--term-border);
+}
+
+#log-panel {
+    max-height: 120px;
+    overflow: hidden;
+}
+
+#log-content {
+    overflow-y: auto;
+    max-height: 120px;
+    padding: 0;
+}
+
+.log-entry {
+    display: flex;
+    align-items: baseline;
+    padding: 0 1ch;
+    min-height: 1.4em;
+    gap: 1ch;
+}
+
+.log-entry::before {
+    content: "│";
+    color: var(--term-border);
+    flex-shrink: 0;
+}
+
+.log-entry::after {
+    content: "│";
+    color: var(--term-border);
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.log-entry.empty {
+    color: var(--term-dim);
+    font-style: italic;
+}
+
+.log-tick {
+    color: var(--term-dim);
+    flex-shrink: 0;
+}
+
+.log-message {
+    color: var(--term-fg);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+}
+
+/* Debug button */
+.debug-btn {
+    color: var(--term-dim);
+    user-select: none;
+}
+
+/* Keyboard hints */
+.keyboard-hint {
+    color: var(--term-dim);
+    font-size: 0.9em;
+}
+
+.keyboard-hint kbd {
+    color: var(--term-cyan);
+    padding: 0 0.5ch;
+}
+
+/* Capacity indicator */
+.capacity-indicator {
+    color: var(--term-dim);
+    font-size: 0.9em;
+}
+
+.capacity-indicator.full {
+    color: var(--term-red);
+}
+
+.capacity-indicator.nearly-full {
+    color: var(--term-yellow);
+}
+
+/* Scale indicator */
+.scale-indicator {
+    color: var(--term-dim);
+    font-size: 0.85em;
+    margin-left: 1ch;
+}
+
+/* Movement cost display */
+.movement-cost {
+    color: var(--term-dim);
+    font-size: 0.85em;
+}
+
+/* Primary action hint */
+.primary-action-hint {
+    color: var(--term-cyan);
+    font-size: 0.85em;
+}
+
+/* Pawns panel columns */
+.world-row .pawn-name {
+    width: 8ch;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.world-row .pawn-status {
+    width: 4ch;
+    flex-shrink: 0;
+    color: var(--term-dim);
+    text-align: center;
+    white-space: nowrap;
+}
+
+.world-row .pawn-location {
+    width: 20ch;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--term-cyan);
+}
+
+.world-row .pawn-task {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--term-dim);
+}
+
+/* Pawn detail view */
+.pawn-detail-separator {
+    padding: 0.5em 1ch;
+    color: var(--term-border);
+}
+
+.pawn-detail-info {
+    padding: 0.25em 1ch 0.25em 3ch;
+    color: var(--term-dim);
+}
+
+/* Need bar colors */
+.need-good { color: var(--term-fg); }
+.need-caution { color: var(--term-yellow); }
+.need-warning { color: #ff8800; }
+.need-critical { color: var(--term-red); }
+
+/* Warning indicator for pawns in trouble */
+.warning-indicator {
+    color: var(--term-red);
+    font-weight: bold;
+}
+
+/* Needs display in pawn detail */
+.needs-row {
+    display: flex;
+    align-items: center;
+    padding: 0.25em 1ch 0.25em 3ch;
+}
+
+.needs-label {
+    width: 8ch;
+    color: var(--term-dim);
+}
+
+.needs-bar {
+    width: 12ch;
+    font-family: inherit;
+}
+
+.needs-value {
+    width: 4ch;
+    text-align: right;
+    color: var(--term-dim);
+    margin-left: 1ch;
+}
+
+/* Dim text helper */
+.dim {
+    color: var(--term-dim);
+}
+
+/* Tasks list columns */
+.world-row .task-type {
+    width: 8ch;
+    flex-shrink: 0;
+    color: var(--term-cyan);
+    font-weight: bold;
+}
+
+.world-row .task-target {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.world-row .task-assignee {
+    width: 12ch;
+    flex-shrink: 0;
+    text-align: right;
+    color: var(--term-dim);
+}
+
+.world-row .task-assignee.claimed {
+    color: var(--term-bright);
+}
+
+.world-row .task-assignee.unclaimed {
+    color: var(--term-dim);
+}
+
+/* Task row states */
+.world-row.task-claimed .task-target {
+    color: var(--term-bright);
+}
+
+.world-row.task-unclaimed .task-target {
+    color: var(--term-fg);
+}
+
+/* Grabbed/dragging state for reorderable lists */
+.world-row.grabbed {
+    background: var(--term-yellow);
+    color: var(--term-bg);
+}
+
+.world-row.grabbed .prefix,
+.world-row.grabbed .icon,
+.world-row.grabbed .task-type,
+.world-row.grabbed .task-target,
+.world-row.grabbed .task-assignee {
+    color: var(--term-bg);
+}

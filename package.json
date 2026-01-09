@@ -1,0 +1,30 @@
+{
+  "name": "nested-world-v2",
+  "version": "1.0.0",
+  "description": "Rimworld-like colony sim with nested folder hierarchy",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --outfile=dist/bundle.js --format=esm --sourcemap",
+    "watch": "esbuild src/main.ts --bundle --outfile=dist/bundle.js --format=esm --sourcemap --watch",
+    "typecheck": "tsc --noEmit",
+    "dev": "npm run build && npx http-server -p 8080 -c-1",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "keywords": [
+    "game",
+    "simulation",
+    "rimworld",
+    "typescript"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@vitest/coverage-v8": "^2.1.9",
+    "esbuild": "^0.27.2",
+    "jsdom": "^27.4.0",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}

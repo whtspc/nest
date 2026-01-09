@@ -1,0 +1,468 @@
+{
+  "type": "worlds",
+  "definitions": [
+    {
+      "id": "world:desert_start",
+      "name": "Desert Start",
+      "description": "A varied landscape with desert, forests, and mountains",
+      "root": {
+        "name": "The Frontier",
+        "description": "A wild and untamed land",
+        "traits": {
+          "location": { "scale": 7 },
+          "traversable": { "stepCost": 50, "terrain": "open" },
+          "container": { "capacity": 5000 }
+        },
+        "children": [
+          {
+            "name": "Desert Region",
+            "description": "A harsh desert landscape",
+            "traits": {
+              "location": { "scale": 7 },
+              "traversable": { "stepCost": 25, "terrain": "open" },
+              "container": { "capacity": 1000 }
+            },
+            "children": [
+              {
+                "name": "Survivor Camp",
+                "description": "A makeshift settlement",
+                "traits": {
+                  "location": { "scale": 6 },
+                  "traversable": { "stepCost": 10, "terrain": "open" },
+                  "container": { "capacity": 500 }
+                },
+                "children": [
+                  {
+                    "name": "Main Shelter",
+                    "description": "A crude shelter made from scrap",
+                    "traits": {
+                      "location": { "scale": 5 },
+                      "traversable": { "stepCost": 5 },
+                      "container": { "capacity": 100 }
+                    },
+                    "children": [
+                      {
+                        "name": "Storage Room",
+                        "description": "Where supplies are kept",
+                        "traits": {
+                          "location": { "scale": 4 },
+                          "traversable": { "stepCost": 3 },
+                          "container": { "capacity": 50 }
+                        },
+                        "children": [
+                          {
+                            "name": "Supply Crate",
+                            "description": "A wooden crate",
+                            "traits": {
+                              "location": { "scale": 2 },
+                              "traversable": { "stepCost": 1 },
+                              "container": { "capacity": 20 },
+                              "physical": { "size": 5, "weight": 10 }
+                            },
+                            "children": [
+                              {
+                                "name": "Candy Bar",
+                                "description": "A sweet, sugary snack",
+                                "traits": {
+                                  "location": { "scale": 1 },
+                                  "physical": { "size": 1, "weight": 0.1 },
+                                  "haulable": { "category": "food" },
+                                  "edible": { "nutrition": 15 }
+                                }
+                              },
+                              {
+                                "name": "Water Bottle",
+                                "description": "Clean drinking water",
+                                "traits": {
+                                  "location": { "scale": 1 },
+                                  "physical": { "size": 1, "weight": 1 },
+                                  "haulable": { "category": "food" },
+                                  "edible": { "nutrition": 10 }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "name": "Resource Stockpile",
+                            "description": "Storage for raw materials",
+                            "traits": {
+                              "location": { "scale": 3 },
+                              "physical": { "size": 4, "weight": 20 },
+                              "container": { "capacity": 100, "filter": ["resource"] }
+                            }
+                          },
+                          {
+                            "name": "Food Stockpile",
+                            "description": "Storage for food and drinks",
+                            "traits": {
+                              "location": { "scale": 3 },
+                              "physical": { "size": 4, "weight": 20 },
+                              "container": { "capacity": 50, "filter": ["food"] }
+                            },
+                            "children": [
+                              {
+                                "name": "Survival Ration",
+                                "description": "A compact emergency meal",
+                                "traits": {
+                                  "location": { "scale": 1 },
+                                  "physical": { "size": 1, "weight": 0.5 },
+                                  "haulable": { "category": "food" },
+                                  "edible": { "nutrition": 30 }
+                                }
+                              },
+                              {
+                                "name": "Survival Ration",
+                                "description": "A compact emergency meal",
+                                "traits": {
+                                  "location": { "scale": 1 },
+                                  "physical": { "size": 1, "weight": 0.5 },
+                                  "haulable": { "category": "food" },
+                                  "edible": { "nutrition": 30 }
+                                }
+                              },
+                              {
+                                "name": "Survival Ration",
+                                "description": "A compact emergency meal",
+                                "traits": {
+                                  "location": { "scale": 1 },
+                                  "physical": { "size": 1, "weight": 0.5 },
+                                  "haulable": { "category": "food" },
+                                  "edible": { "nutrition": 30 }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "name": "Sleeping Area",
+                        "description": "Beds and bedding",
+                        "traits": {
+                          "location": { "scale": 4 },
+                          "traversable": { "stepCost": 3 },
+                          "container": { "capacity": 30 }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "name": "Scrap Pile",
+                    "description": "Useful materials salvaged from the wastes",
+                    "traits": {
+                      "location": { "scale": 3, "primaryAction": "harvest" },
+                      "container": { "capacity": 100 },
+                      "physical": { "size": 15, "weight": 200 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:scrap_metal", "quantity": [1, 3] }],
+                        "duration": 20,
+                        "respawnTicks": 200
+                      }
+                    }
+                  },
+                  {
+                    "name": "Alex",
+                    "description": "A survivor",
+                    "traits": {
+                      "location": { "scale": 1 },
+                      "physical": { "size": 1, "weight": 70 },
+                      "actor": { "skills": { "harvesting": 1.0 } },
+                      "needs": { "hunger": 35, "rest": 80 }
+                    }
+                  },
+                  {
+                    "name": "Beth",
+                    "description": "A resourceful survivor",
+                    "traits": {
+                      "location": { "scale": 1 },
+                      "physical": { "size": 1, "weight": 60 },
+                      "actor": { "skills": { "harvesting": 1.2 } },
+                      "needs": { "hunger": 85, "rest": 14 }
+                    }
+                  },
+                  {
+                    "name": "Carl",
+                    "description": "A strong survivor",
+                    "traits": {
+                      "location": { "scale": 1 },
+                      "physical": { "size": 1, "weight": 85 },
+                      "actor": { "skills": { "harvesting": 0.8 } },
+                      "needs": { "hunger": 60, "rest": 90 }
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Desert Ruins",
+                "description": "Crumbling remains of an old structure",
+                "traits": {
+                  "location": { "scale": 5 },
+                  "traversable": { "stepCost": 8 },
+                  "container": { "capacity": 200 }
+                },
+                "children": [
+                  {
+                    "name": "Rubble Heap",
+                    "description": "Broken concrete and rebar",
+                    "traits": {
+                      "location": { "scale": 3, "primaryAction": "harvest" },
+                      "physical": { "size": 20, "weight": 500 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:stone", "quantity": [2, 5] }],
+                        "duration": 35
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Pine Forest",
+            "description": "A dense forest of evergreen pines",
+            "traits": {
+              "location": { "scale": 7 },
+              "traversable": { "stepCost": 20, "terrain": "forest" },
+              "container": { "capacity": 800 }
+            },
+            "children": [
+              {
+                "name": "Forest Edge",
+                "description": "Where the forest meets the open land",
+                "traits": {
+                  "location": { "scale": 6 },
+                  "traversable": { "stepCost": 10, "terrain": "forest" },
+                  "container": { "capacity": 300 }
+                },
+                "children": [
+                  {
+                    "name": "Young Pine",
+                    "description": "A small pine tree",
+                    "traits": {
+                      "location": { "scale": 3, "primaryAction": "harvest" },
+                      "physical": { "size": 5, "weight": 60 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:pinewood", "quantity": [1, 2] }],
+                        "duration": 20
+                      }
+                    }
+                  },
+                  {
+                    "name": "Pine Tree",
+                    "description": "A mature pine with thick bark",
+                    "traits": {
+                      "location": { "scale": 3, "primaryAction": "harvest" },
+                      "physical": { "size": 8, "weight": 100 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:pinewood", "quantity": [2, 4] }],
+                        "duration": 30
+                      }
+                    }
+                  },
+                  {
+                    "name": "Berry Bush",
+                    "description": "Wild berries grow here",
+                    "traits": {
+                      "location": { "scale": 2, "primaryAction": "harvest" },
+                      "physical": { "size": 2, "weight": 5 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:berries", "quantity": [3, 8] }],
+                        "duration": 10,
+                        "respawnTicks": 100
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Deep Woods",
+                "description": "The dark heart of the forest",
+                "traits": {
+                  "location": { "scale": 6 },
+                  "traversable": { "stepCost": 15, "terrain": "dense_forest" },
+                  "container": { "capacity": 400 }
+                },
+                "children": [
+                  {
+                    "name": "Ancient Pine",
+                    "description": "A towering old-growth pine",
+                    "traits": {
+                      "location": { "scale": 4, "primaryAction": "harvest" },
+                      "physical": { "size": 15, "weight": 200 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:pinewood", "quantity": [5, 8] }],
+                        "duration": 50
+                      }
+                    }
+                  },
+                  {
+                    "name": "Birch Grove",
+                    "description": "A cluster of birch trees",
+                    "traits": {
+                      "location": { "scale": 5 },
+                      "traversable": { "stepCost": 8, "terrain": "forest" },
+                      "container": { "capacity": 150 }
+                    },
+                    "children": [
+                      {
+                        "name": "Birch Tree",
+                        "description": "A slender birch with white bark",
+                        "traits": {
+                          "location": { "scale": 3, "primaryAction": "harvest" },
+                          "physical": { "size": 6, "weight": 80 },
+                          "harvestable": {
+                            "yields": [{ "item": "item:birchwood", "quantity": [2, 3] }],
+                            "duration": 25
+                          }
+                        }
+                      },
+                      {
+                        "name": "Birch Tree",
+                        "description": "A slender birch with white bark",
+                        "traits": {
+                          "location": { "scale": 3, "primaryAction": "harvest" },
+                          "physical": { "size": 6, "weight": 80 },
+                          "harvestable": {
+                            "yields": [{ "item": "item:birchwood", "quantity": [2, 3] }],
+                            "duration": 25
+                          }
+                        }
+                      },
+                      {
+                        "name": "Tall Birch",
+                        "description": "A particularly tall birch",
+                        "traits": {
+                          "location": { "scale": 3, "primaryAction": "harvest" },
+                          "physical": { "size": 8, "weight": 100 },
+                          "harvestable": {
+                            "yields": [{ "item": "item:birchwood", "quantity": [3, 5] }],
+                            "duration": 35
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Rocky Mountains",
+            "description": "Rugged peaks with scattered forests",
+            "traits": {
+              "location": { "scale": 7 },
+              "traversable": { "stepCost": 30, "terrain": "mountain" },
+              "container": { "capacity": 1200 }
+            },
+            "children": [
+              {
+                "name": "Mountain Pass",
+                "description": "A narrow path through the peaks",
+                "traits": {
+                  "location": { "scale": 6 },
+                  "traversable": { "stepCost": 18, "terrain": "mountain" },
+                  "container": { "capacity": 250 }
+                },
+                "children": [
+                  {
+                    "name": "Rock Outcrop",
+                    "description": "Exposed stone formations",
+                    "traits": {
+                      "location": { "scale": 4, "primaryAction": "harvest" },
+                      "physical": { "size": 25, "weight": 1000 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:stone", "quantity": [3, 6] }],
+                        "duration": 40
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Highland Forest",
+                "description": "Hardy oaks clinging to the slopes",
+                "traits": {
+                  "location": { "scale": 6 },
+                  "traversable": { "stepCost": 15, "terrain": "forest" },
+                  "container": { "capacity": 350 }
+                },
+                "children": [
+                  {
+                    "name": "Oak Tree",
+                    "description": "A sturdy oak tree",
+                    "traits": {
+                      "location": { "scale": 3, "primaryAction": "harvest" },
+                      "physical": { "size": 10, "weight": 150 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:oakwood", "quantity": [3, 5] }],
+                        "duration": 40
+                      }
+                    }
+                  },
+                  {
+                    "name": "Oak Tree",
+                    "description": "A sturdy oak tree",
+                    "traits": {
+                      "location": { "scale": 3, "primaryAction": "harvest" },
+                      "physical": { "size": 10, "weight": 150 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:oakwood", "quantity": [3, 5] }],
+                        "duration": 40
+                      }
+                    }
+                  },
+                  {
+                    "name": "Mighty Oak",
+                    "description": "An enormous ancient oak",
+                    "traits": {
+                      "location": { "scale": 4, "primaryAction": "harvest" },
+                      "physical": { "size": 18, "weight": 300 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:oakwood", "quantity": [6, 10] }],
+                        "duration": 60
+                      }
+                    }
+                  },
+                  {
+                    "name": "Mountain Pine",
+                    "description": "A wind-bent pine",
+                    "traits": {
+                      "location": { "scale": 3, "primaryAction": "harvest" },
+                      "physical": { "size": 7, "weight": 90 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:pinewood", "quantity": [2, 3] }],
+                        "duration": 28
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "name": "Cave Entrance",
+                "description": "A dark opening in the mountainside",
+                "traits": {
+                  "location": { "scale": 5 },
+                  "traversable": { "stepCost": 12 },
+                  "container": { "capacity": 200 }
+                },
+                "children": [
+                  {
+                    "name": "Iron Vein",
+                    "description": "Ore deposits glinting in the rock",
+                    "traits": {
+                      "location": { "scale": 3, "primaryAction": "harvest" },
+                      "physical": { "size": 12, "weight": 400 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:iron_ore", "quantity": [2, 4] }],
+                        "duration": 45
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

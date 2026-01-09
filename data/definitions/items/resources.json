@@ -1,0 +1,75 @@
+{
+  "type": "items",
+  "definitions": [
+    {
+      "id": "item:pinewood",
+      "name": "Pinewood",
+      "description": "A log of pine wood, useful for construction and fuel.",
+      "traits": {
+        "location": { "scale": 1 },
+        "physical": { "size": 2, "weight": 3 },
+        "haulable": { "category": "resource" }
+      }
+    },
+    {
+      "id": "item:birchwood",
+      "name": "Birchwood",
+      "description": "A log of birch wood, light and easy to work with.",
+      "traits": {
+        "location": { "scale": 1 },
+        "physical": { "size": 2, "weight": 2 },
+        "haulable": { "category": "resource" }
+      }
+    },
+    {
+      "id": "item:oakwood",
+      "name": "Oakwood",
+      "description": "A log of oak wood, strong and durable.",
+      "traits": {
+        "location": { "scale": 1 },
+        "physical": { "size": 3, "weight": 4 },
+        "haulable": { "category": "resource" }
+      }
+    },
+    {
+      "id": "item:stone",
+      "name": "Stone",
+      "description": "A chunk of stone, useful for construction.",
+      "traits": {
+        "location": { "scale": 1 },
+        "physical": { "size": 2, "weight": 5 },
+        "haulable": { "category": "resource" }
+      }
+    },
+    {
+      "id": "item:scrap_metal",
+      "name": "Scrap Metal",
+      "description": "Salvaged metal scraps, can be melted down or used for repairs.",
+      "traits": {
+        "location": { "scale": 1 },
+        "physical": { "size": 1, "weight": 3 },
+        "haulable": { "category": "resource" }
+      }
+    },
+    {
+      "id": "item:iron_ore",
+      "name": "Iron Ore",
+      "description": "Raw iron ore, needs to be smelted.",
+      "traits": {
+        "location": { "scale": 1 },
+        "physical": { "size": 2, "weight": 6 },
+        "haulable": { "category": "resource" }
+      }
+    },
+    {
+      "id": "item:berries",
+      "name": "Berries",
+      "description": "Fresh berries, can be eaten or used in cooking.",
+      "traits": {
+        "location": { "scale": 1 },
+        "physical": { "size": 1, "weight": 1 },
+        "haulable": { "category": "food" }
+      }
+    }
+  ]
+}
