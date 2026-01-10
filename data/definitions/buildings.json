@@ -1,0 +1,62 @@
+{
+  "type": "buildings",
+  "definitions": [
+    {
+      "id": "building:table",
+      "name": "Table",
+      "description": "A wooden table for eating and working.",
+      "buildingData": {
+        "requiredResources": {
+          "item:pinewood": 2
+        },
+        "workParts": [
+          { "duration": 30 }
+        ]
+      },
+      "finalTraits": {
+        "location": { "scale": 3 },
+        "physical": { "size": 4, "weight": 10 },
+        "container": { "capacity": 10, "filter": ["*"] }
+      }
+    },
+    {
+      "id": "building:bed",
+      "name": "Bed",
+      "description": "A simple wooden bed for sleeping.",
+      "buildingData": {
+        "requiredResources": {
+          "item:pinewood": 3
+        },
+        "workParts": [
+          { "duration": 40 }
+        ]
+      },
+      "finalTraits": {
+        "location": { "scale": 3 },
+        "physical": { "size": 6, "weight": 15 }
+      }
+    },
+    {
+      "id": "building:cabin",
+      "name": "Cabin",
+      "description": "A small wooden cabin providing shelter.",
+      "buildingData": {
+        "requiredResources": {
+          "item:pinewood": 12
+        },
+        "workParts": [
+          { "duration": 50 },
+          { "duration": 50 },
+          { "duration": 50 },
+          { "duration": 50 }
+        ]
+      },
+      "finalTraits": {
+        "location": { "scale": 5 },
+        "physical": { "size": 100, "weight": 500 },
+        "container": { "capacity": 100, "filter": ["*"] },
+        "traversable": { "stepCost": 5 }
+      }
+    }
+  ]
+}

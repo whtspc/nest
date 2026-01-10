@@ -14,7 +14,7 @@ export type { ActionMenuItem };
 // Types
 // ============================================================================
 
-export type ViewMode = 'world' | 'pawns' | 'pawn-detail' | 'pawn-needs' | 'log' | 'tasks';
+export type ViewMode = 'world' | 'pawns' | 'pawn-detail' | 'pawn-needs' | 'log' | 'tasks' | 'building-catalog' | 'blueprint-placement';
 export type PawnDetailSection = 'inventory' | 'needs' | 'physical' | 'history' | 'relationships';
 
 export interface PawnDetailItem {
@@ -59,6 +59,12 @@ export interface UIState {
 
   // Tasks view
   tasksSelectedIndex: number;
+
+  // Building system
+  buildingCatalogIndex: number;
+  selectedBuilding: any | null;  // BuildingDefinition
+  blueprintPlacementNode: INode | null;
+  blueprintPlacementIndex: number;
 }
 
 // ============================================================================
@@ -84,6 +90,10 @@ export function createInitialState(): UIState {
     logEntries: [],
     logSelectedIndex: 0,
     tasksSelectedIndex: 0,
+    buildingCatalogIndex: 0,
+    selectedBuilding: null,
+    blueprintPlacementNode: null,
+    blueprintPlacementIndex: 0,
   };
 }
 

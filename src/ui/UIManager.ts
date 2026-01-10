@@ -44,6 +44,7 @@ import { PawnDetailList } from './lists/PawnDetailList.js';
 import { PawnNeedsList } from './lists/PawnNeedsList.js';
 import { WorldList } from './lists/WorldList.js';
 import { TasksList } from './lists/TasksList.js';
+import { BuildingCatalogList, type BuildingDefinition } from './lists/BuildingCatalogList.js';
 
 export class UIManager {
   private game: IGame;
@@ -59,6 +60,7 @@ export class UIManager {
   private pawnNeedsList: PawnNeedsList;
   private worldList: WorldList;
   private tasksList: TasksList;
+  private buildingCatalogList: BuildingCatalogList;
 
   constructor(game: IGame) {
     this.game = game;
@@ -121,6 +123,16 @@ export class UIManager {
         this.updateDetailLine();
       },
       onReorder: (tasks) => this.handleTasksReorder(tasks),
+    });
+
+    this.buildingCatalogList = new BuildingCatalogList({
+      game: this.game,
+      onBack: () => {
+        this.updateState({ viewMode: 'world' });
+        this.render();
+        this.updateDetailLine();
+      },
+      onSelect: (building) => this.handleBuildingSelected(building),
     });
   }
 
@@ -269,6 +281,12 @@ export class UIManager {
         break;
       case 'tasks':
         this.renderTasksPanel(content, title);
+        break;
+      case 'building-catalog':
+        this.renderBuildingCatalogPanel(content, title);
+        break;
+      case 'blueprint-placement':
+        this.renderBlueprintPlacementPanel(content, title);
         break;
       case 'world':
       default:
@@ -547,6 +565,12 @@ export class UIManager {
       case 'tasks':
         this.handleTasksInput(e);
         break;
+      case 'building-catalog':
+        this.handleBuildingCatalogInput(e);
+        break;
+      case 'blueprint-placement':
+        this.handleBlueprintPlacementInput(e);
+        break;
       case 'world':
       default:
         this.handleWorldInput(e);
@@ -570,7 +594,7 @@ export class UIManager {
       case 'b':
       case 'B':
         e.preventDefault();
-        showMessage('Build menu (B) - not yet implemented');
+        this.openBuildingCatalog();
         return;
       case ' ':
         e.preventDefault();
@@ -1025,5 +1049,209 @@ export class UIManager {
     } else {
       showMessage(`Load failed: ${result.error}`);
     }
+  }
+
+  // ===========================================================================
+  // Building System
+  // ===========================================================================
+
+  private openBuildingCatalog(): void {
+    const currentNode = this.state.currentNode;
+    if (!currentNode) return;
+
+    // Check if current node has buildable trait
+    if (!currentNode.hasTrait('buildable')) {
+      showMessage('Cannot build here - location is not buildable');
+      return;
+    }
+
+    // Switch to building catalog view
+    this.updateState({ viewMode: 'building-catalog' });
+    this.buildingCatalogList.refresh();
+    this.render();
+    this.updateDetailLine();
+  }
+
+  private handleBuildingSelected(building: BuildingDefinition): void {
+    // Store selected building and switch to placement mode
+    this.updateState({
+      selectedBuilding: building,
+      viewMode: 'blueprint-placement',
+      blueprintPlacementNode: this.state.currentNode,
+      blueprintPlacementIndex: 0,
+    });
+    this.render();
+    this.updateDetailLine();
+  }
+
+  private renderBuildingCatalogPanel(content: HTMLElement, title: HTMLElement): void {
+    title.textContent = `BUILDING CATALOG (B to close)`;
+    this.buildingCatalogList.render(content);
+  }
+
+  private renderBlueprintPlacementPanel(content: HTMLElement, title: HTMLElement): void {
+    const building = this.state.selectedBuilding;
+    if (!building) {
+      content.innerHTML = '<div class="empty-message">No building selected</div>';
+      return;
+    }
+
+    title.textContent = `PLACE: ${building.name} (X to confirm, Escape to cancel)`;
+
+    // Show parent node (back option)
+    const parent = this.state.blueprintPlacementNode?.parent;
+    if (parent) {
+      const backRow = document.createElement('div');
+      backRow.className = 'world-row';
+      backRow.innerHTML = `<span class="prefix"> </span><span class="icon">↑</span><span class="name">< .. (parent - go up)</span>`;
+      content.appendChild(backRow);
+    }
+
+    // Show all children of the placement location
+    const placementNode = this.state.blueprintPlacementNode;
+    if (placementNode && placementNode.children) {
+      placementNode.children.forEach((child, index) => {
+        const row = document.createElement('div');
+        const isSelected = index === this.state.blueprintPlacementIndex;
+        row.className = isSelected ? 'world-row selected' : 'world-row';
+
+        const icon = getNodeIcon(child);
+        const prefix = isSelected ? '>' : ' ';
+
+        row.innerHTML = `<span class="prefix">${prefix}</span><span class="icon">${icon}</span><span class="name">${child.name}</span>`;
+        content.appendChild(row);
+      });
+    }
+
+    // Show the blueprint as a special row at the selected position
+    const blueprintRow = document.createElement('div');
+    blueprintRow.className = 'world-row blueprint';
+    blueprintRow.innerHTML = `<span class="prefix">►</span><span class="icon">▪</span><span class="name">[BLUEPRINT: ${building.name}]</span>`;
+
+    // Insert blueprint at the selected index
+    const rows = content.querySelectorAll('.world-row');
+    const insertBeforeIndex = this.state.blueprintPlacementIndex + (parent ? 1 : 0);
+    if (insertBeforeIndex < rows.length) {
+      rows[insertBeforeIndex].insertAdjacentElement('beforebegin', blueprintRow);
+    } else {
+      content.appendChild(blueprintRow);
+    }
+  }
+
+  private handleBuildingCatalogInput(e: KeyboardEvent): void {
+    // Handle escape/left to go back
+    if (e.key === 'Escape' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      this.updateState({ viewMode: 'world' });
+      this.render();
+      this.updateDetailLine();
+      return;
+    }
+
+    // Handle 'b' or 'B' to close catalog
+    if (e.key === 'b' || e.key === 'B') {
+      e.preventDefault();
+      this.updateState({ viewMode: 'world' });
+      this.render();
+      this.updateDetailLine();
+      return;
+    }
+
+    // Delegate to BuildingCatalogList
+    if (this.buildingCatalogList.handleInput(e.key, e)) {
+      this.render();
+    }
+  }
+
+  private handleBlueprintPlacementInput(e: KeyboardEvent): void {
+    const placementNode = this.state.blueprintPlacementNode;
+    if (!placementNode) return;
+
+    switch (e.key) {
+      case 'Escape':
+        e.preventDefault();
+        this.updateState({
+          viewMode: 'world',
+          selectedBuilding: null,
+          blueprintPlacementNode: null,
+        });
+        this.render();
+        this.updateDetailLine();
+        return;
+
+      case 'ArrowUp':
+        e.preventDefault();
+        this.moveBlueprintPlacement(-1);
+        return;
+
+      case 'ArrowDown':
+        e.preventDefault();
+        this.moveBlueprintPlacement(1);
+        return;
+
+      case 'x':
+      case 'X':
+        e.preventDefault();
+        this.confirmBlueprintPlacement();
+        return;
+    }
+  }
+
+  private moveBlueprintPlacement(delta: number): void {
+    const placementNode = this.state.blueprintPlacementNode;
+    if (!placementNode) return;
+
+    const maxIndex = placementNode.children.length;
+    let newIndex = this.state.blueprintPlacementIndex + delta;
+    newIndex = Math.max(0, Math.min(maxIndex, newIndex));
+
+    this.updateState({ blueprintPlacementIndex: newIndex });
+    this.render();
+  }
+
+  private confirmBlueprintPlacement(): void {
+    const building = this.state.selectedBuilding;
+    const placementNode = this.state.blueprintPlacementNode;
+
+    if (!building || !placementNode) return;
+
+    // Create blueprint node
+    const blueprintNode = this.game.createNode('', {
+      name: `[Blueprint: ${building.name}]`,
+      description: `A blueprint for a ${building.name}`,
+      traits: {
+        location: { scale: building.finalTraits.location.scale },
+        physical: { size: 1, weight: 0 },
+        blueprint: {
+          buildingId: building.id,
+          requiredResources: building.buildingData.requiredResources,
+          workParts: building.buildingData.workParts,
+        },
+      },
+    });
+
+    // Add blueprint at the selected position
+    const children = [...placementNode.children];
+    children.splice(this.state.blueprintPlacementIndex, 0, blueprintNode);
+
+    // Remove all children and re-add in new order
+    for (const child of placementNode.children.slice()) {
+      placementNode.removeChild(child);
+    }
+    for (const child of children) {
+      placementNode.addChild(child);
+    }
+
+    showMessage(`Placed blueprint for ${building.name}`);
+    this.game.log(`Blueprint placed: ${building.name}`);
+
+    // Return to world view
+    this.updateState({
+      viewMode: 'world',
+      selectedBuilding: null,
+      blueprintPlacementNode: null,
+    });
+    this.render();
+    this.updateDetailLine();
   }
 }

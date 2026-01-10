@@ -29,7 +29,8 @@
                 "traits": {
                   "location": { "scale": 6 },
                   "traversable": { "stepCost": 10, "terrain": "open" },
-                  "container": { "capacity": 500 }
+                  "container": { "capacity": 500 },
+                  "buildable": {}
                 },
                 "children": [
                   {
@@ -47,7 +48,8 @@
                         "traits": {
                           "location": { "scale": 4 },
                           "traversable": { "stepCost": 3 },
-                          "container": { "capacity": 50 }
+                          "container": { "capacity": 50 },
+                          "buildable": {}
                         },
                         "children": [
                           {
@@ -140,7 +142,8 @@
                         "traits": {
                           "location": { "scale": 4 },
                           "traversable": { "stepCost": 3 },
-                          "container": { "capacity": 30 }
+                          "container": { "capacity": 30 },
+                          "buildable": {}
                         }
                       }
                     ]

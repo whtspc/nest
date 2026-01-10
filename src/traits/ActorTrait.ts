@@ -15,6 +15,7 @@ import { BaseTrait, TraitRegistry } from '../core/Trait.js';
 import type { ActorTraitData, Task, INode, IGame } from '../core/types.js';
 import { HarvestableTrait } from './HarvestableTrait.js';
 import { TraversableTrait } from './TraversableTrait.js';
+import { BlueprintTrait } from './BlueprintTrait.js';
 import { findLCA, getChildOnPathTo, getPositionInParent, findClosestByPredicate } from '../systems/Pathfinding.js';
 import { EdibleTrait } from './EdibleTrait.js';
 import { getLogger } from '../core/Logger.js';
@@ -674,6 +675,9 @@ export class ActorTrait extends BaseTrait {
       case 'haul':
         this.workOnHaul(node, game, task);
         break;
+      case 'build':
+        this.workOnBuild(node, game, task);
+        break;
       default:
         // Unknown task type, abandon it
         this.abandonTask(game, node);
@@ -750,6 +754,59 @@ export class ActorTrait extends BaseTrait {
    */
   private createHarvestedItem(game: IGame, itemDefId: string): INode {
     return game.createNode(itemDefId);
+  }
+
+  /**
+   * Work on a build task.
+   */
+  private workOnBuild(node: INode, game: IGame, task: Task): void {
+    const blueprint = task.target.getTrait<BlueprintTrait>('blueprint');
+
+    if (!blueprint) {
+      this.abandonTask(game, node);
+      return;
+    }
+
+    // Check if all resources have been delivered
+    if (!blueprint.hasAllResources()) {
+      // Resources not yet delivered, wait
+      this.state = 'idle';
+      return;
+    }
+
+    // Get current work part
+    const currentWorkPart = blueprint.getCurrentWorkPart();
+    if (!currentWorkPart) {
+      // All work parts complete, finish the task
+      this.completeTask(game);
+      return;
+    }
+
+    this.taskProgress++;
+
+    const duration = currentWorkPart.duration;
+    const skillMultiplier = this.skills['construction'] ?? 1.0;
+    const adjustedDuration = Math.ceil(duration / skillMultiplier);
+
+    if (this.taskProgress >= adjustedDuration) {
+      // Complete current work part
+      blueprint.completeCurrentWorkPart();
+      this.taskProgress = 0;
+
+      const logger = getLogger();
+      logger.debug(`[Build] ${node.name} completed work part on ${task.target.name}`);
+      game.log(`${node.name} made progress on ${task.target.name}`);
+
+      // Check if there are more work parts
+      if (blueprint.isFullyBuilt()) {
+        // All work parts done, complete the task
+        game.log(`Construction work finished: ${task.target.name}`);
+        this.completeTask(game);
+      } else {
+        // More work to do, but reset progress for next work part
+        // The task remains, pawn will continue working next tick
+      }
+    }
   }
 
   /**
@@ -832,16 +889,45 @@ export class ActorTrait extends BaseTrait {
       return;
     }
 
-    // Move item to destination
-    const success = destination.addChild(item);
-    if (!success) {
-      // Destination full or rejected, abandon task
-      this.abandonTask(game, node);
-      return;
-    }
+    // Check if destination is a blueprint
+    const blueprint = destination.getTrait<BlueprintTrait>('blueprint');
+    if (blueprint) {
+      // This is a resource delivery to a blueprint
+      // Find which resource definition this item matches
+      let resourceId: string | null = null;
+      for (const [defId] of blueprint.requiredResources) {
+        const def = game.definitions.get(defId) as any;
+        if (def && def.name === item.name) {
+          resourceId = defId;
+          break;
+        }
+      }
 
-    // Log to game event log
-    game.log(`${node.name} hauled ${item.name} to ${destination.name}`);
+      if (resourceId) {
+        // Record the delivered resource
+        const current = blueprint.resourcesDelivered.get(resourceId) || 0;
+        blueprint.resourcesDelivered.set(resourceId, current + 1);
+
+        // Destroy the item (it's consumed for construction)
+        game.destroyNode(item);
+
+        game.log(`${node.name} delivered ${item.name} to ${destination.name}`);
+      } else {
+        // Item doesn't match required resources, abandon
+        this.abandonTask(game, node);
+        return;
+      }
+    } else {
+      // Normal haul to stockpile
+      const success = destination.addChild(item);
+      if (!success) {
+        // Destination full or rejected, abandon task
+        this.abandonTask(game, node);
+        return;
+      }
+
+      game.log(`${node.name} hauled ${item.name} to ${destination.name}`);
+    }
 
     game.taskQueue.completeTask(task);
     this.resetTaskState();
@@ -1191,6 +1277,8 @@ export class ActorTrait extends BaseTrait {
           return `Walking to drop ${task.target.name}`;
         }
         return `Hauling ${task.target.name}`;
+      case 'build':
+        return `Building ${task.target.name} (${progress}%)`;
       default:
         return `Working (${progress}%)`;
     }

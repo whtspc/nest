@@ -2,6 +2,7 @@
   "version": "1.0.0",
   "definitionFiles": [
     "items/resources.json",
+    "buildings.json",
     "worlds/desert-start.json"
   ]
 }

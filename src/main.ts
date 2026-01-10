@@ -8,6 +8,7 @@
 import { Game } from './core/Game.js';
 import { DataLoader } from './core/DataLoader.js';
 import { HaulTaskGenerator } from './systems/HaulTaskGenerator.js';
+import { BuildingTaskGenerator } from './systems/BuildingTaskGenerator.js';
 import { LogLevel } from './core/types.js';
 import { setLogLevel } from './core/Logger.js';
 
@@ -55,6 +56,7 @@ async function init(): Promise<void> {
 
   // Register game systems
   game.registerSystem(new HaulTaskGenerator({ tickInterval: 10 }));
+  game.registerSystem(new BuildingTaskGenerator());
 
   // Initialize UI Manager
   uiManager = new UIManager(game);
