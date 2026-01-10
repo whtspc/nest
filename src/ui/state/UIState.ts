@@ -59,6 +59,9 @@ export interface UIState {
 
   // Tasks view
   tasksSelectedIndex: number;
+
+  // Auto-follow
+  followingPawn: INode | null;  // Pawn being followed, null if not following
 }
 
 // ============================================================================
@@ -84,6 +87,7 @@ export function createInitialState(): UIState {
     logEntries: [],
     logSelectedIndex: 0,
     tasksSelectedIndex: 0,
+    followingPawn: null,
   };
 }
 
