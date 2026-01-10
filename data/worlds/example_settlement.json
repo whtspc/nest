@@ -1,0 +1,795 @@
+{
+  "id": "world:example_settlement",
+  "name": "Riverside Settlement - Example World",
+  "description": "Demonstrates 'middle focus' approach with Settlement (Zone) → Buildings → Rooms hierarchy",
+
+  "root": {
+    "id": "region:riverside_valley",
+    "name": "Riverside Valley",
+    "nodeType": "region",
+    "traits": {
+      "location": {
+        "scale": 7,
+        "primaryAction": "travel"
+      },
+      "biome": {
+        "type": "temperate_plains",
+        "climate": "mild",
+        "resourceDensity": 0.75,
+        "fertility": 0.8
+      }
+    },
+
+    "children": [
+      {
+        "id": "zone:main_settlement",
+        "name": "Riverside Village",
+        "nodeType": "settlement",
+        "traits": {
+          "location": {
+            "scale": 6,
+            "primaryAction": "manage"
+          },
+          "settlement": {
+            "settlementType": "village",
+            "population": 12,
+            "founded": 0
+          },
+          "traversable": {
+            "terrain": "packed_earth",
+            "stepCost": 1
+          }
+        },
+
+        "children": [
+          {
+            "id": "building:farmhouse_01",
+            "name": "Settler's Farmhouse",
+            "nodeType": "building",
+            "traits": {
+              "location": {
+                "scale": 5,
+                "primaryAction": "enter"
+              },
+              "structure": {
+                "buildingType": "house",
+                "construction": "wood",
+                "floors": 1,
+                "quality": "adequate",
+                "roofed": true
+              }
+            },
+
+            "children": [
+              {
+                "id": "room:farmhouse_bedroom",
+                "name": "Bedroom",
+                "nodeType": "room",
+                "traits": {
+                  "location": {
+                    "scale": 4,
+                    "primaryAction": "rest"
+                  },
+                  "room": {
+                    "roomType": "bedroom",
+                    "floorLevel": 0,
+                    "capacity": 2
+                  },
+                  "container": {
+                    "capacity": 15
+                  },
+                  "environment": {
+                    "cleanliness": 70,
+                    "lightLevel": 0.4,
+                    "temperature": 18
+                  }
+                },
+
+                "children": [
+                  {
+                    "id": "furniture:bed_double",
+                    "name": "Double Bed",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "sleep"
+                      },
+                      "furniture": {
+                        "furnitureType": "bed",
+                        "quality": "normal",
+                        "comfort": 0.7
+                      },
+                      "physical": {
+                        "size": 4,
+                        "weight": 8
+                      }
+                    }
+                  },
+                  {
+                    "id": "furniture:storage_chest",
+                    "name": "Storage Chest",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "access"
+                      },
+                      "furniture": {
+                        "furnitureType": "storage",
+                        "quality": "normal"
+                      },
+                      "container": {
+                        "capacity": 10
+                      },
+                      "physical": {
+                        "size": 3,
+                        "weight": 6
+                      }
+                    },
+
+                    "children": [
+                      {
+                        "id": "item:clothing_tunic",
+                        "name": "Wool Tunic",
+                        "nodeType": "item",
+                        "traits": {
+                          "location": {
+                            "scale": 1,
+                            "primaryAction": "take"
+                          },
+                          "physical": {
+                            "size": 1,
+                            "weight": 1
+                          },
+                          "haulable": {
+                            "category": "clothing"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "furniture:torch_wall",
+                    "name": "Wall Torch",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "light"
+                      },
+                      "furniture": {
+                        "furnitureType": "light_source",
+                        "quality": "basic"
+                      },
+                      "physical": {
+                        "size": 1,
+                        "weight": 1
+                      }
+                    }
+                  }
+                ]
+              },
+
+              {
+                "id": "room:farmhouse_kitchen",
+                "name": "Kitchen",
+                "nodeType": "room",
+                "traits": {
+                  "location": {
+                    "scale": 4,
+                    "primaryAction": "cook"
+                  },
+                  "room": {
+                    "roomType": "kitchen",
+                    "floorLevel": 0,
+                    "capacity": 2
+                  },
+                  "container": {
+                    "capacity": 20
+                  },
+                  "environment": {
+                    "cleanliness": 60,
+                    "lightLevel": 0.6,
+                    "temperature": 22
+                  }
+                },
+
+                "children": [
+                  {
+                    "id": "furniture:cooking_stove",
+                    "name": "Iron Stove",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "cook"
+                      },
+                      "furniture": {
+                        "furnitureType": "workstation",
+                        "quality": "good"
+                      },
+                      "workstation": {
+                        "workType": "cooking",
+                        "efficiency": 1.2
+                      },
+                      "physical": {
+                        "size": 4,
+                        "weight": 15
+                      }
+                    }
+                  },
+                  {
+                    "id": "furniture:prep_counter",
+                    "name": "Wooden Counter",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "prepare"
+                      },
+                      "furniture": {
+                        "furnitureType": "workstation",
+                        "quality": "normal"
+                      },
+                      "physical": {
+                        "size": 3,
+                        "weight": 8
+                      }
+                    }
+                  },
+                  {
+                    "id": "furniture:food_cabinet",
+                    "name": "Food Cabinet",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "access"
+                      },
+                      "furniture": {
+                        "furnitureType": "storage",
+                        "quality": "normal"
+                      },
+                      "container": {
+                        "capacity": 12,
+                        "filter": ["food"]
+                      },
+                      "physical": {
+                        "size": 3,
+                        "weight": 5
+                      }
+                    },
+
+                    "children": [
+                      {
+                        "id": "item:bread_loaf_1",
+                        "name": "Bread Loaf",
+                        "nodeType": "item",
+                        "traits": {
+                          "location": {
+                            "scale": 1,
+                            "primaryAction": "eat"
+                          },
+                          "physical": {
+                            "size": 1,
+                            "weight": 1
+                          },
+                          "haulable": {
+                            "category": "food"
+                          },
+                          "edible": {
+                            "nutrition": 30,
+                            "freshness": 95,
+                            "decayRate": 0.5
+                          }
+                        }
+                      },
+                      {
+                        "id": "item:cheese_wheel",
+                        "name": "Cheese Wheel",
+                        "nodeType": "item",
+                        "traits": {
+                          "location": {
+                            "scale": 1,
+                            "primaryAction": "eat"
+                          },
+                          "physical": {
+                            "size": 2,
+                            "weight": 2
+                          },
+                          "haulable": {
+                            "category": "food"
+                          },
+                          "edible": {
+                            "nutrition": 25,
+                            "freshness": 100,
+                            "decayRate": 0.2
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+
+              {
+                "id": "room:farmhouse_storage",
+                "name": "Storage Room",
+                "nodeType": "room",
+                "traits": {
+                  "location": {
+                    "scale": 4,
+                    "primaryAction": "store"
+                  },
+                  "room": {
+                    "roomType": "storage",
+                    "floorLevel": 0,
+                    "capacity": 1
+                  },
+                  "container": {
+                    "capacity": 30
+                  }
+                },
+
+                "children": [
+                  {
+                    "id": "furniture:storage_shelf_1",
+                    "name": "Storage Shelf",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "access"
+                      },
+                      "furniture": {
+                        "furnitureType": "storage",
+                        "quality": "normal"
+                      },
+                      "container": {
+                        "capacity": 15
+                      },
+                      "physical": {
+                        "size": 3,
+                        "weight": 4
+                      }
+                    }
+                  },
+                  {
+                    "id": "furniture:storage_crate_1",
+                    "name": "Wooden Crate",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "access"
+                      },
+                      "furniture": {
+                        "furnitureType": "storage",
+                        "quality": "basic"
+                      },
+                      "container": {
+                        "capacity": 10
+                      },
+                      "physical": {
+                        "size": 2,
+                        "weight": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+
+          {
+            "id": "building:barn_01",
+            "name": "Village Barn",
+            "nodeType": "building",
+            "traits": {
+              "location": {
+                "scale": 5,
+                "primaryAction": "enter"
+              },
+              "structure": {
+                "buildingType": "barn",
+                "construction": "wood",
+                "floors": 1,
+                "quality": "adequate",
+                "roofed": true
+              }
+            },
+
+            "children": [
+              {
+                "id": "room:barn_animal_stalls",
+                "name": "Animal Stalls",
+                "nodeType": "room",
+                "traits": {
+                  "location": {
+                    "scale": 4,
+                    "primaryAction": "tend"
+                  },
+                  "room": {
+                    "roomType": "animal_housing",
+                    "floorLevel": 0,
+                    "capacity": 5
+                  },
+                  "container": {
+                    "capacity": 10,
+                    "filter": ["actor"]
+                  },
+                  "traversable": {
+                    "terrain": "hay_bedding",
+                    "stepCost": 2
+                  }
+                },
+
+                "children": [
+                  {
+                    "id": "furniture:feed_trough",
+                    "name": "Feed Trough",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "feed"
+                      },
+                      "furniture": {
+                        "furnitureType": "utility",
+                        "quality": "basic"
+                      },
+                      "container": {
+                        "capacity": 5,
+                        "filter": ["food"]
+                      },
+                      "physical": {
+                        "size": 3,
+                        "weight": 6
+                      }
+                    }
+                  }
+                ]
+              },
+
+              {
+                "id": "room:barn_feed_storage",
+                "name": "Feed Storage",
+                "nodeType": "room",
+                "traits": {
+                  "location": {
+                    "scale": 4,
+                    "primaryAction": "store"
+                  },
+                  "room": {
+                    "roomType": "storage",
+                    "floorLevel": 0,
+                    "capacity": 1
+                  },
+                  "container": {
+                    "capacity": 50
+                  }
+                }
+              }
+            ]
+          },
+
+          {
+            "id": "building:workshop_01",
+            "name": "Village Workshop",
+            "nodeType": "building",
+            "traits": {
+              "location": {
+                "scale": 5,
+                "primaryAction": "enter"
+              },
+              "structure": {
+                "buildingType": "workshop",
+                "construction": "wood",
+                "floors": 1,
+                "quality": "adequate",
+                "roofed": true
+              }
+            },
+
+            "children": [
+              {
+                "id": "room:workshop_main",
+                "name": "Crafting Area",
+                "nodeType": "room",
+                "traits": {
+                  "location": {
+                    "scale": 4,
+                    "primaryAction": "craft"
+                  },
+                  "room": {
+                    "roomType": "workshop",
+                    "floorLevel": 0,
+                    "capacity": 3
+                  },
+                  "container": {
+                    "capacity": 20
+                  }
+                },
+
+                "children": [
+                  {
+                    "id": "furniture:workbench",
+                    "name": "Crafting Bench",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "craft"
+                      },
+                      "furniture": {
+                        "furnitureType": "workstation",
+                        "quality": "good"
+                      },
+                      "workstation": {
+                        "workType": "general_crafting",
+                        "efficiency": 1.0
+                      },
+                      "physical": {
+                        "size": 4,
+                        "weight": 10
+                      }
+                    }
+                  },
+                  {
+                    "id": "furniture:tool_rack",
+                    "name": "Tool Rack",
+                    "nodeType": "furniture",
+                    "traits": {
+                      "location": {
+                        "scale": 3,
+                        "primaryAction": "access"
+                      },
+                      "furniture": {
+                        "furnitureType": "storage",
+                        "quality": "normal"
+                      },
+                      "container": {
+                        "capacity": 8,
+                        "filter": ["tool"]
+                      },
+                      "physical": {
+                        "size": 2,
+                        "weight": 3
+                      }
+                    },
+
+                    "children": [
+                      {
+                        "id": "item:tool_hammer",
+                        "name": "Iron Hammer",
+                        "nodeType": "item",
+                        "traits": {
+                          "location": {
+                            "scale": 1,
+                            "primaryAction": "take"
+                          },
+                          "physical": {
+                            "size": 2,
+                            "weight": 3
+                          },
+                          "haulable": {
+                            "category": "tool"
+                          }
+                        }
+                      },
+                      {
+                        "id": "item:tool_saw",
+                        "name": "Hand Saw",
+                        "nodeType": "item",
+                        "traits": {
+                          "location": {
+                            "scale": 1,
+                            "primaryAction": "take"
+                          },
+                          "physical": {
+                            "size": 2,
+                            "weight": 2
+                          },
+                          "haulable": {
+                            "category": "tool"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+
+          {
+            "id": "building:well",
+            "name": "Village Well",
+            "nodeType": "building",
+            "traits": {
+              "location": {
+                "scale": 5,
+                "primaryAction": "draw_water"
+              },
+              "structure": {
+                "buildingType": "utility",
+                "construction": "stone",
+                "floors": 0,
+                "roofed": false
+              }
+            }
+          },
+
+          {
+            "id": "building:campfire",
+            "name": "Community Campfire",
+            "nodeType": "building",
+            "traits": {
+              "location": {
+                "scale": 5,
+                "primaryAction": "gather"
+              },
+              "structure": {
+                "buildingType": "social",
+                "construction": "stone_ring",
+                "floors": 0,
+                "roofed": false
+              }
+            }
+          }
+        ]
+      },
+
+      {
+        "id": "zone:wheat_field",
+        "name": "Wheat Field",
+        "nodeType": "work_zone",
+        "traits": {
+          "location": {
+            "scale": 6,
+            "primaryAction": "farm"
+          },
+          "workZone": {
+            "zoneType": "agricultural",
+            "workType": "crop_farming"
+          },
+          "container": {
+            "capacity": 100,
+            "filter": ["growable"]
+          },
+          "traversable": {
+            "terrain": "tilled_soil",
+            "stepCost": 2
+          },
+          "farmable": {
+            "fertility": 85,
+            "cropType": "grain",
+            "growthModifier": 1.1
+          }
+        },
+
+        "children": [
+          {
+            "id": "building:scarecrow",
+            "name": "Scarecrow",
+            "nodeType": "building",
+            "traits": {
+              "location": {
+                "scale": 5,
+                "primaryAction": "maintain"
+              },
+              "structure": {
+                "buildingType": "utility",
+                "construction": "wood_straw",
+                "floors": 0,
+                "roofed": false
+              }
+            }
+          }
+        ]
+      },
+
+      {
+        "id": "zone:nearby_forest",
+        "name": "Forest Edge",
+        "nodeType": "resource_zone",
+        "traits": {
+          "location": {
+            "scale": 6,
+            "primaryAction": "harvest"
+          },
+          "workZone": {
+            "zoneType": "extraction",
+            "workType": "logging"
+          },
+          "traversable": {
+            "terrain": "forest_floor",
+            "stepCost": 3
+          }
+        },
+
+        "children": [
+          {
+            "id": "building:oak_tree_01",
+            "name": "Oak Tree",
+            "nodeType": "natural_feature",
+            "traits": {
+              "location": {
+                "scale": 5,
+                "primaryAction": "chop"
+              },
+              "physical": {
+                "size": 50,
+                "weight": 500
+              },
+              "harvestable": {
+                "yields": [
+                  {
+                    "item": "item:wood_log",
+                    "quantity": [5, 10]
+                  }
+                ],
+                "duration": 120,
+                "respawnTicks": 10000,
+                "skill": "woodcutting"
+              }
+            }
+          },
+          {
+            "id": "building:oak_tree_02",
+            "name": "Oak Tree",
+            "nodeType": "natural_feature",
+            "traits": {
+              "location": {
+                "scale": 5,
+                "primaryAction": "chop"
+              },
+              "physical": {
+                "size": 50,
+                "weight": 500
+              },
+              "harvestable": {
+                "yields": [
+                  {
+                    "item": "item:wood_log",
+                    "quantity": [5, 10]
+                  }
+                ],
+                "duration": 120,
+                "respawnTicks": 10000,
+                "skill": "woodcutting"
+              }
+            }
+          },
+          {
+            "id": "building:berry_bush_01",
+            "name": "Berry Bush",
+            "nodeType": "natural_feature",
+            "traits": {
+              "location": {
+                "scale": 5,
+                "primaryAction": "pick"
+              },
+              "physical": {
+                "size": 5,
+                "weight": 10
+              },
+              "harvestable": {
+                "yields": [
+                  {
+                    "item": "item:berries",
+                    "quantity": [3, 7]
+                  }
+                ],
+                "duration": 30,
+                "respawnTicks": 2000,
+                "skill": "gathering"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
