@@ -165,6 +165,13 @@ export class UIManager {
     // Subscribe to game events (store unsubscribe for cleanup)
     const unsubTick = this.game.eventBus.on<{ tick: number }>('tick:after', (data) => {
       updateTickDisplay(data.tick);
+      // Auto-follow pawn: update view to pawn's location
+      if (this.state.followingPawn) {
+        const pawnLocation = this.state.followingPawn.parent;
+        if (pawnLocation && pawnLocation !== this.state.currentNode) {
+          this.updateState({ currentNode: pawnLocation, selectedIndex: 0 });
+        }
+      }
       this.render();
       this.updateDetailLine();
     });
@@ -308,7 +315,12 @@ export class UIManager {
       return;
     }
 
-    title.textContent = this.state.currentNode.name;
+    // Show follow indicator in title if following a pawn
+    if (this.state.followingPawn) {
+      title.textContent = `${this.state.currentNode.name} [Following: ${this.state.followingPawn.name}]`;
+    } else {
+      title.textContent = this.state.currentNode.name;
+    }
 
     // Sync current node and selection to WorldList
     this.worldList.setCurrentNode(this.state.currentNode);
@@ -470,6 +482,12 @@ export class UIManager {
     const detail = document.getElementById('detail-content');
     if (!detail) return;
 
+    // Show following indicator prominently in detail line
+    if (this.state.followingPawn) {
+      detail.textContent = `>>> Following: ${this.state.followingPawn.name} (press any key to stop) <<<`;
+      return;
+    }
+
     const selected = this.state.viewItems[this.state.selectedIndex];
     if (!selected) {
       detail.textContent = 'Select an item to see details';
@@ -516,6 +534,12 @@ export class UIManager {
   }
 
   private handleKeyDown(e: KeyboardEvent): void {
+    // Cancel follow mode on any keypress
+    if (this.state.followingPawn) {
+      this.updateState({ followingPawn: null });
+      // Don't return - still process the key normally
+    }
+
     // Global save/load keys (F5/F9)
     if (e.key === 'F5') {
       e.preventDefault();
@@ -865,6 +889,11 @@ export class UIManager {
       }
     }
 
+    // Add pawn-specific actions
+    if (selected.hasTrait('actor')) {
+      actions.push({ id: 'follow', name: 'Follow', enabled: true });
+    }
+
     if (actions.length === 0) {
       showMessage('No actions available');
       return;
@@ -935,6 +964,15 @@ export class UIManager {
           }
           showMessage(`${target.name}: ${nowForbidden ? 'Forbidden' : 'Allowed'}`);
         }
+        break;
+      }
+      case 'follow': {
+        this.updateState({ followingPawn: target });
+        // Navigate to pawn's current location
+        if (target.parent) {
+          this.updateState({ currentNode: target.parent, selectedIndex: 0 });
+        }
+        showMessage(`Following ${target.name}`);
         break;
       }
       default:

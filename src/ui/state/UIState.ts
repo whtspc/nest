@@ -65,6 +65,9 @@ export interface UIState {
   selectedBuilding: any | null;  // BuildingDefinition
   blueprintPlacementNode: INode | null;
   blueprintPlacementIndex: number;
+
+  // Auto-follow
+  followingPawn: INode | null;  // Pawn being followed, null if not following
 }
 
 // ============================================================================
@@ -94,6 +97,7 @@ export function createInitialState(): UIState {
     selectedBuilding: null,
     blueprintPlacementNode: null,
     blueprintPlacementIndex: 0,
+    followingPawn: null,
   };
 }
 
