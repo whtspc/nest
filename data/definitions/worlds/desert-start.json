@@ -39,7 +39,8 @@
                     "traits": {
                       "location": { "scale": 5 },
                       "traversable": { "stepCost": 5 },
-                      "container": { "capacity": 100 }
+                      "container": { "capacity": 100 },
+                      "buildable": {}
                     },
                     "children": [
                       {
@@ -190,6 +191,30 @@
                       "physical": { "size": 1, "weight": 85 },
                       "actor": { "skills": { "harvesting": 0.8 } },
                       "needs": { "hunger": 60, "rest": 90 }
+                    }
+                  },
+                  {
+                    "name": "Small Pine",
+                    "description": "A small pine tree growing in the camp",
+                    "traits": {
+                      "location": { "scale": 2, "primaryAction": "harvest" },
+                      "physical": { "size": 3, "weight": 40 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:pinewood", "quantity": [2, 3] }],
+                        "duration": 10
+                      }
+                    }
+                  },
+                  {
+                    "name": "Small Pine",
+                    "description": "A small pine tree growing in the camp",
+                    "traits": {
+                      "location": { "scale": 2, "primaryAction": "harvest" },
+                      "physical": { "size": 3, "weight": 40 },
+                      "harvestable": {
+                        "yields": [{ "item": "item:pinewood", "quantity": [2, 3] }],
+                        "duration": 10
+                      }
                     }
                   }
                 ]

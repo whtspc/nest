@@ -57,7 +57,18 @@ export class TasksList extends BaseList<Task> {
       },
       {
         className: 'task-target',
-        getText: (task) => task.target.name,
+        getText: (task) => {
+          // For haul tasks, show source -> destination
+          if (task.type === 'haul' && task.destination) {
+            const sourceName = task.origin?.name || '?';
+            return `${task.target.name} (${sourceName} -> ${task.destination.name})`;
+          }
+          // For build tasks, show which work part
+          if (task.type === 'build' && task.workPartIndex !== undefined) {
+            return `${task.target.name} (part ${task.workPartIndex + 1})`;
+          }
+          return task.target.name;
+        },
       },
       {
         className: 'task-assignee',

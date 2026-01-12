@@ -68,7 +68,8 @@
       "traits": {
         "location": { "scale": 1 },
         "physical": { "size": 1, "weight": 1 },
-        "haulable": { "category": "food" }
+        "haulable": { "category": "food" },
+        "edible": { "nutrition": 15, "decayRate": 0.1 }
       }
     }
   ]

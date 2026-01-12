@@ -200,6 +200,21 @@ export class ActorTrait extends BaseTrait {
 
     // If going to eat but still moving, continue movement
     if (this.goingToEat) {
+      // Validate eat target still exists and is edible
+      if (!this.eatTarget || !this.eatTarget.parent) {
+        logger.debug(`[Eat] ${node.name}: eat target no longer exists, searching for new food`);
+        this.finishEating();
+        this.startEating(node, game);
+        return;
+      }
+      const edible = this.eatTarget.getTrait<EdibleTrait>('edible');
+      if (!edible || edible.isSpoiled()) {
+        logger.debug(`[Eat] ${node.name}: eat target spoiled or no longer edible, searching for new food`);
+        this.finishEating();
+        this.startEating(node, game);
+        return;
+      }
+
       if (this.state === 'moving') {
         this.processMovement(node, game);
       }
@@ -248,8 +263,8 @@ export class ActorTrait extends BaseTrait {
 
     const pendingBefore = game.taskQueue.pendingCount;
 
-    // Prefer harvest tasks, then haul
-    const task = game.taskQueue.claimTask(node.id, ['harvest', 'haul']);
+    // Prefer build (high priority), then harvest, then haul
+    const task = game.taskQueue.claimTask(node.id, ['build', 'harvest', 'haul']);
 
     // Debug: Log task claiming attempts
     if (pendingBefore > 0 || task) {
@@ -334,6 +349,27 @@ export class ActorTrait extends BaseTrait {
   private processTask(node: INode, game: IGame): void {
     if (!this.currentTask) return;
 
+    const task = this.currentTask;
+
+    // Validate task target still exists in the world
+    // For haul tasks, the target (item) must have a parent (still in world)
+    // unless we're already carrying it
+    if (task.type === 'haul' && this.haulPhase === 'going_to_item') {
+      if (!task.target.parent && this.carrying !== task.target) {
+        // Item was already picked up by another pawn or destroyed
+        this.abandonTask(game, node);
+        return;
+      }
+
+      // If item is already at the destination, haul is complete
+      if (task.destination && task.target.parent === task.destination) {
+        // Item already delivered by another pawn, complete/abandon this task
+        game.taskQueue.completeTask(task);
+        this.resetTaskState();
+        return;
+      }
+    }
+
     // If moving, continue movement
     if (this.state === 'moving') {
       this.processMovement(node, game);
@@ -343,6 +379,28 @@ export class ActorTrait extends BaseTrait {
     // If at destination, work on task
     if (this.state === 'working') {
       this.workOnTask(node, game);
+      return;
+    }
+
+    // If we're idle but have a task, something went wrong - try to recover
+    if (this.state === 'idle') {
+      // Try to restart movement to target
+      if (task.type === 'haul' && this.haulPhase === 'going_to_item') {
+        if (task.target.parent) {
+          this.startMovingToTarget(node, task.target);
+        } else {
+          this.abandonTask(game, node);
+        }
+      } else if (task.type === 'haul' && this.haulPhase === 'going_to_destination') {
+        if (task.destination) {
+          this.startMovingToTarget(node, task.destination, true);
+        } else {
+          this.abandonTask(game, node);
+        }
+      } else {
+        // For other tasks, abandon if stuck in idle
+        this.abandonTask(game, node);
+      }
     }
   }
 
@@ -603,9 +661,9 @@ export class ActorTrait extends BaseTrait {
    * Returns true if movement succeeded, false if blocked.
    *
    * Movement rules:
-   * - If both pawns going SAME direction: queue up (one closer to exit goes first)
-   * - If pawns going OPPOSITE directions: can pass each other (swap)
-   * - Pawns heading toward exit have priority over those heading away
+   * - Pawns heading toward exit (position 0) have priority
+   * - Among pawns going same direction: lower ID goes first (deterministic tie-breaker)
+   * - This prevents deadlocks with any number of pawns
    */
   private reorderPawnInParent(pawn: INode, parent: INode, newPosition: number): boolean {
     const logger = getLogger();
@@ -619,27 +677,34 @@ export class ActorTrait extends BaseTrait {
     if (targetNode) {
       const otherActor = targetNode.getTrait<ActorTrait>('actor');
       if (otherActor && otherActor.state === 'moving') {
-        // Determine if other pawn is also heading toward exit
-        // ascending phase always moves toward exit (position 0)
-        const otherHeadingTowardExit = otherActor.movementPhase === 'ascending';
+        // To know other pawn's direction, we check if they're at a position
+        // where they'd be moving toward or away from exit
+        // They're at newPosition. If they want to go to a lower position, they're heading to exit.
+        // We can infer: if I'm moving toward them (my newPosition = their currentPosition),
+        // they must be moving opposite to me OR same direction.
 
-        if (movingTowardExit && otherHeadingTowardExit) {
-          // SAME direction (both toward exit) - queue up, don't swap
-          // They're ahead of me (at lower position), let them go first
-          logger.debug(`[Movement] ${pawn.name}: queuing behind ${targetNode.name} (both heading to exit)`);
-          return false;
-        } else if (!movingTowardExit && !otherHeadingTowardExit) {
-          // SAME direction (both away from exit) - queue up
-          // They're ahead of me, let them go first
-          logger.debug(`[Movement] ${pawn.name}: queuing behind ${targetNode.name} (both heading inward)`);
-          return false;
-        } else if (!movingTowardExit) {
-          // I'm heading inward, they're heading to exit - yield to them
-          logger.debug(`[Movement] ${pawn.name}: yielding to ${targetNode.name} (they have exit priority)`);
-          return false;
+        // Simple robust rule: pawns moving toward exit have priority.
+        // Among same direction: use ID as tie-breaker.
+
+        if (movingTowardExit) {
+          // I'm heading toward exit (lower positions)
+          // If other pawn has lower ID, they go first
+          if (pawn.id > targetNode.id) {
+            logger.debug(`[Movement] ${pawn.name}: yielding to ${targetNode.name} (they have ID priority)`);
+            return false;
+          }
+          // I have priority (lower ID or heading to exit), swap positions
+          logger.debug(`[Movement] ${pawn.name}: passing ${targetNode.name} (I have priority)`);
+        } else {
+          // I'm heading away from exit (higher positions)
+          // Yield to anyone heading toward exit, or to lower ID
+          if (pawn.id > targetNode.id) {
+            logger.debug(`[Movement] ${pawn.name}: yielding to ${targetNode.name} (they have ID priority)`);
+            return false;
+          }
+          // I have lower ID, swap positions
+          logger.debug(`[Movement] ${pawn.name}: passing ${targetNode.name} (I have ID priority)`);
         }
-        // OPPOSITE directions (I'm heading to exit, they're heading inward) - can pass
-        logger.debug(`[Movement] ${pawn.name}: passing ${targetNode.name} (opposite directions)`);
       }
     }
 
@@ -758,6 +823,7 @@ export class ActorTrait extends BaseTrait {
 
   /**
    * Work on a build task.
+   * Each task is for a specific work part (task.workPartIndex).
    */
   private workOnBuild(node: INode, game: IGame, task: Task): void {
     const blueprint = task.target.getTrait<BlueprintTrait>('blueprint');
@@ -767,45 +833,58 @@ export class ActorTrait extends BaseTrait {
       return;
     }
 
-    // Check if all resources have been delivered
-    if (!blueprint.hasAllResources()) {
-      // Resources not yet delivered, wait
-      this.state = 'idle';
+    // Get the work part this task is assigned to
+    const partIndex = task.workPartIndex ?? 0;
+    const workPart = blueprint.workParts[partIndex];
+
+    if (!workPart || workPart.completed) {
+      // Work part already done (possibly by another pawn), complete this task
+      game.taskQueue.completeTask(task);
+      this.resetTaskState();
       return;
     }
 
-    // Get current work part
-    const currentWorkPart = blueprint.getCurrentWorkPart();
-    if (!currentWorkPart) {
-      // All work parts complete, finish the task
-      this.completeTask(game);
-      return;
+    // At the start, consume resources for this work part
+    if (this.taskProgress === 0) {
+      const resourcesForPart = blueprint.getResourcesForPart(partIndex);
+      let consumed = 0;
+
+      for (let i = 0; i < resourcesForPart; i++) {
+        if (!blueprint.consumeOneResource(task.target, game)) {
+          if (consumed === 0) {
+            // No resources available, go idle and wait
+            this.state = 'idle';
+            return;
+          }
+          // Consumed some but not all, continue with partial resources
+          break;
+        }
+        consumed++;
+      }
+
+      if (consumed > 0) {
+        game.log(`${node.name} used ${consumed} resource(s) for ${task.target.name}`);
+      }
     }
 
     this.taskProgress++;
 
-    const duration = currentWorkPart.duration;
+    const duration = workPart.duration;
     const skillMultiplier = this.skills['construction'] ?? 1.0;
     const adjustedDuration = Math.ceil(duration / skillMultiplier);
 
     if (this.taskProgress >= adjustedDuration) {
-      // Complete current work part
-      blueprint.completeCurrentWorkPart();
-      this.taskProgress = 0;
+      // Complete THIS work part
+      blueprint.completeWorkPart(partIndex);
 
       const logger = getLogger();
-      logger.debug(`[Build] ${node.name} completed work part on ${task.target.name}`);
-      game.log(`${node.name} made progress on ${task.target.name}`);
+      logger.debug(`[Build] ${node.name} completed work part ${partIndex + 1} on ${task.target.name}`);
+      game.log(`${node.name} completed part ${partIndex + 1} of ${task.target.name}`);
 
-      // Check if there are more work parts
-      if (blueprint.isFullyBuilt()) {
-        // All work parts done, complete the task
-        game.log(`Construction work finished: ${task.target.name}`);
-        this.completeTask(game);
-      } else {
-        // More work to do, but reset progress for next work part
-        // The task remains, pawn will continue working next tick
-      }
+      // Complete this task (each work part is a separate task)
+      game.taskQueue.completeTask(task);
+      this.resetTaskState();
+      game.eventBus.emit('task:completed', { task, actor: node, tick: game.tick });
     }
   }
 
@@ -879,6 +958,7 @@ export class ActorTrait extends BaseTrait {
 
   /**
    * Complete a haul task - move item to destination.
+   * Resources for blueprints are now hauled to the blueprint's parent (as siblings).
    */
   private completeHaul(node: INode, game: IGame, task: Task): void {
     const item = task.target;
@@ -889,45 +969,15 @@ export class ActorTrait extends BaseTrait {
       return;
     }
 
-    // Check if destination is a blueprint
-    const blueprint = destination.getTrait<BlueprintTrait>('blueprint');
-    if (blueprint) {
-      // This is a resource delivery to a blueprint
-      // Find which resource definition this item matches
-      let resourceId: string | null = null;
-      for (const [defId] of blueprint.requiredResources) {
-        const def = game.definitions.get(defId) as any;
-        if (def && def.name === item.name) {
-          resourceId = defId;
-          break;
-        }
-      }
-
-      if (resourceId) {
-        // Record the delivered resource
-        const current = blueprint.resourcesDelivered.get(resourceId) || 0;
-        blueprint.resourcesDelivered.set(resourceId, current + 1);
-
-        // Destroy the item (it's consumed for construction)
-        game.destroyNode(item);
-
-        game.log(`${node.name} delivered ${item.name} to ${destination.name}`);
-      } else {
-        // Item doesn't match required resources, abandon
-        this.abandonTask(game, node);
-        return;
-      }
-    } else {
-      // Normal haul to stockpile
-      const success = destination.addChild(item);
-      if (!success) {
-        // Destination full or rejected, abandon task
-        this.abandonTask(game, node);
-        return;
-      }
-
-      game.log(`${node.name} hauled ${item.name} to ${destination.name}`);
+    // Normal haul - add item to destination container
+    const success = destination.addChild(item);
+    if (!success) {
+      // Destination full or rejected, abandon task
+      this.abandonTask(game, node);
+      return;
     }
+
+    game.log(`${node.name} hauled ${item.name} to ${destination.name}`);
 
     game.taskQueue.completeTask(task);
     this.resetTaskState();

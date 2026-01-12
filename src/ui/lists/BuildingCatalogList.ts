@@ -42,10 +42,15 @@ export class BuildingCatalogList extends BaseList<BuildingDefinition> {
     return {
       columns: this.buildColumns(),
       hasBackRow: true,
+      backRow: {
+        icon: '↑',
+        name: '< .. (back)',
+        onActivate: () => this._onBack(),
+      },
       selectable: true,
       reorderable: false,
       onBack: () => this._onBack(),
-      onSelect: (building) => this._onSelect(building),
+      onActivate: (building) => this._onSelect(building),
       emptyMessage: 'No buildings available',
     };
   }

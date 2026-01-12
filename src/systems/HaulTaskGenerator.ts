@@ -16,6 +16,7 @@ import type { IGame, INode, ISystem } from '../core/types.js';
 import type { HaulableTrait } from '../traits/HaulableTrait.js';
 import type { ContainerTrait } from '../traits/ContainerTrait.js';
 import type { PhysicalTrait } from '../traits/PhysicalTrait.js';
+import type { BlueprintTrait } from '../traits/BlueprintTrait.js';
 import { getNodeUsedCapacity } from '../core/validators/index.js';
 import { HAUL_GENERATOR_INTERVAL, HAUL_TASK_PRIORITY } from '../core/GameConstants.js';
 import { getLogger } from '../core/Logger.js';
@@ -175,6 +176,11 @@ export class HaulTaskGenerator implements ISystem {
       const haulable = node.getTrait<HaulableTrait>('haulable');
 
       if (haulable && !haulable.forbidden) {
+        // Skip items reserved for blueprint construction
+        if (this.isReservedForBlueprint(node, game)) {
+          continue;
+        }
+
         // Check if already in a valid stockpile
         if (!this.isInValidStockpile(node, haulable.category)) {
           items.push(node);
@@ -199,6 +205,37 @@ export class HaulTaskGenerator implements ISystem {
       parent = parent.parent;
     }
 
+    return false;
+  }
+
+  /**
+   * Check if an item is reserved for a nearby blueprint that needs it.
+   * Items that are siblings of blueprints needing that resource type should not be hauled away.
+   */
+  private isReservedForBlueprint(item: INode, game: IGame): boolean {
+    const parent = item.parent;
+    if (!parent) return false;
+
+    // Check siblings for blueprints that need this resource
+    for (const sibling of parent.children) {
+      if (sibling === item) continue;
+
+      const blueprint = sibling.getTrait<BlueprintTrait>('blueprint');
+      if (!blueprint) continue;
+
+      // Check if blueprint needs this resource type
+      for (const [resourceId] of blueprint.requiredResources) {
+        const def = game.definitions.get(resourceId) as { name: string } | undefined;
+        if (def && item.name === def.name) {
+          // Check if blueprint still needs more of this resource
+          const consumed = blueprint.resourcesConsumed.get(resourceId) || 0;
+          const required = blueprint.requiredResources.get(resourceId) || 0;
+          if (consumed < required) {
+            return true; // This item is reserved for construction
+          }
+        }
+      }
+    }
     return false;
   }
 

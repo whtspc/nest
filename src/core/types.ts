@@ -310,20 +310,24 @@ export interface Task {
   id: string;
   type: 'haul' | 'harvest' | 'build' | 'eat' | 'rest';
   target: INode;
+  origin?: INode;  // For haul tasks: where the item was when task was created
   destination?: INode;
   claimedBy: string | null;  // pawn ID
   priority: number;
   createdAt: number;  // tick
+  workPartIndex?: number;  // For build tasks: which work part to work on
 }
 
 export interface ITaskQueue {
   tasks: Task[];
-  addTask(type: Task['type'], target: INode, destination?: INode, priority?: number): Task;
+  addTask(type: Task['type'], target: INode, destination?: INode, priority?: number, workPartIndex?: number): Task;
   removeTask(taskOrTarget: Task | INode, type?: Task['type']): Task | null;
+  removeAllTasksForTarget(target: INode): number;
   claimTask(pawnId: string, preferredTypes?: Task['type'][]): Task | null;
   unclaimTask(task: Task): void;
   completeTask(task: Task): void;
   hasTaskFor(target: INode, type?: Task['type']): boolean;
+  hasTaskForWorkPart(target: INode, workPartIndex: number): boolean;
   process?(game: IGame): void;
   clear(): void;
   get pendingCount(): number;
@@ -480,6 +484,7 @@ export interface IGame {
   setSpeed(speed: number): void;
   log(message: string): void;
   createNode(definitionId: string, overrides?: Partial<NodeData>): INode;
+  createNodeFromData(data: NodeData): INode;
   hasDefinition(definitionId: string): boolean;
 
   // Node registry for O(1) lookups

@@ -172,6 +172,17 @@ export class Game implements IGame {
   }
 
   /**
+   * Create a node directly from inline data (without a definition).
+   * Useful for dynamically generated nodes like blueprints.
+   */
+  createNodeFromData(data: NodeData): INode {
+    const node = new Node(data, this.tick, this.context);
+    this.registerNode(node);
+    this.eventBus.emit('node:created', { node, tick: this.tick });
+    return node;
+  }
+
+  /**
    * Load a world from node data.
    */
   loadWorld(worldData: NodeData): void {
@@ -305,6 +316,9 @@ export class Game implements IGame {
     for (const child of [...node.children]) {
       this.destroyNode(child);
     }
+
+    // Remove any tasks targeting this node (prevents orphaned tasks)
+    this.taskQueue.removeAllTasksForTarget(node);
 
     // Remove from parent
     if (node.parent) {

@@ -14,6 +14,7 @@ import type { ContainerTrait } from '../traits/ContainerTrait.js';
 import type { HarvestableTrait } from '../traits/HarvestableTrait.js';
 import type { HaulableTrait } from '../traits/HaulableTrait.js';
 import type { ActorTrait } from '../traits/ActorTrait.js';
+import type { BlueprintTrait } from '../traits/BlueprintTrait.js';
 
 import {
   type UIState,
@@ -328,6 +329,12 @@ export class UIManager {
     // Show warning marker for pawns in trouble (critical needs)
     if (isPawnInTrouble(node)) {
       indicators.push('!');
+    }
+
+    // Show blueprint progress percentage
+    const blueprint = node.getTrait<BlueprintTrait>('blueprint');
+    if (blueprint) {
+      indicators.push(`${blueprint.getProgressPercent()}%`);
     }
 
     // Show child count for containers
@@ -1107,34 +1114,33 @@ export class UIManager {
       content.appendChild(backRow);
     }
 
-    // Show all children of the placement location
+    // Build list of children with blueprint inserted at selected position
     const placementNode = this.state.blueprintPlacementNode;
-    if (placementNode && placementNode.children) {
-      placementNode.children.forEach((child, index) => {
+    const children = placementNode?.children ?? [];
+    const placementIndex = this.state.blueprintPlacementIndex;
+
+    // Render children with blueprint row inserted at the correct position
+    let childIndex = 0;
+    for (let i = 0; i <= children.length; i++) {
+      // Insert blueprint row at the placement position
+      if (i === placementIndex) {
+        const blueprintRow = document.createElement('div');
+        blueprintRow.className = 'world-row blueprint selected';
+        blueprintRow.innerHTML = `<span class="prefix">►</span><span class="icon">▪</span><span class="name">[BLUEPRINT: ${building.name}]</span>`;
+        content.appendChild(blueprintRow);
+      }
+
+      // Render child if we haven't reached the end
+      if (childIndex < children.length) {
+        const child = children[childIndex];
         const row = document.createElement('div');
-        const isSelected = index === this.state.blueprintPlacementIndex;
-        row.className = isSelected ? 'world-row selected' : 'world-row';
+        row.className = 'world-row';
 
         const icon = getNodeIcon(child);
-        const prefix = isSelected ? '>' : ' ';
-
-        row.innerHTML = `<span class="prefix">${prefix}</span><span class="icon">${icon}</span><span class="name">${child.name}</span>`;
+        row.innerHTML = `<span class="prefix"> </span><span class="icon">${icon}</span><span class="name">${child.name}</span>`;
         content.appendChild(row);
-      });
-    }
-
-    // Show the blueprint as a special row at the selected position
-    const blueprintRow = document.createElement('div');
-    blueprintRow.className = 'world-row blueprint';
-    blueprintRow.innerHTML = `<span class="prefix">►</span><span class="icon">▪</span><span class="name">[BLUEPRINT: ${building.name}]</span>`;
-
-    // Insert blueprint at the selected index
-    const rows = content.querySelectorAll('.world-row');
-    const insertBeforeIndex = this.state.blueprintPlacementIndex + (parent ? 1 : 0);
-    if (insertBeforeIndex < rows.length) {
-      rows[insertBeforeIndex].insertAdjacentElement('beforebegin', blueprintRow);
-    } else {
-      content.appendChild(blueprintRow);
+        childIndex++;
+      }
     }
   }
 
@@ -1154,6 +1160,16 @@ export class UIManager {
       this.updateState({ viewMode: 'world' });
       this.render();
       this.updateDetailLine();
+      return;
+    }
+
+    // Handle 'X' to select building (same as Enter/ArrowRight)
+    if (e.key === 'x' || e.key === 'X') {
+      e.preventDefault();
+      const building = this.buildingCatalogList.getSelectedItem();
+      if (building) {
+        this.handleBuildingSelected(building);
+      }
       return;
     }
 
@@ -1216,11 +1232,12 @@ export class UIManager {
     if (!building || !placementNode) return;
 
     // Create blueprint node
-    const blueprintNode = this.game.createNode('', {
+    const locationTrait = building.finalTraits.location as { scale: number } | undefined;
+    const blueprintNode = this.game.createNodeFromData({
       name: `[Blueprint: ${building.name}]`,
       description: `A blueprint for a ${building.name}`,
       traits: {
-        location: { scale: building.finalTraits.location.scale },
+        location: { scale: locationTrait?.scale ?? 3 },
         physical: { size: 1, weight: 0 },
         blueprint: {
           buildingId: building.id,

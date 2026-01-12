@@ -81,11 +81,8 @@ export class EdibleTrait extends BaseTrait {
     // Log the eating
     game.log(`${pawn.name} ate ${foodNode.name}`);
 
-    // Remove food from world
-    if (foodNode.parent) {
-      foodNode.parent.removeChild(foodNode);
-      game.unregisterNode(foodNode);
-    }
+    // Remove food from world (destroyNode also cleans up any tasks targeting this item)
+    game.destroyNode(foodNode);
 
     return effectiveNutrition;
   }

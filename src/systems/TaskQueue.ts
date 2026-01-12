@@ -36,16 +36,19 @@ export class TaskQueue implements ITaskQueue {
     type: Task['type'],
     target: INode,
     destination?: INode,
-    priority: number = 0
+    priority: number = 0,
+    workPartIndex?: number
   ): Task {
     const task: Task = {
       id: generateId(),
       type,
       target,
+      origin: target.parent ?? undefined,  // Capture where the item is NOW (for haul tasks)
       destination,
       claimedBy: null,
       priority,
       createdAt: Date.now(),
+      workPartIndex,
     };
 
     // Add to main array
@@ -153,6 +156,31 @@ export class TaskQueue implements ITaskQueue {
   }
 
   /**
+   * Remove ALL tasks that have a specific node as their target.
+   * Called when a node is destroyed to clean up orphaned tasks.
+   */
+  removeAllTasksForTarget(target: INode): number {
+    const targetTasks = this.byTarget.get(target.id);
+    if (!targetTasks || targetTasks.size === 0) return 0;
+
+    // Copy the set since we'll be modifying it
+    const tasksToRemove = [...targetTasks];
+    let removedCount = 0;
+
+    for (const task of tasksToRemove) {
+      // Remove from main array
+      const index = this.tasks.indexOf(task);
+      if (index !== -1) {
+        this.tasks.splice(index, 1);
+        this.removeFromIndexes(task);
+        removedCount++;
+      }
+    }
+
+    return removedCount;
+  }
+
+  /**
    * Check if there's already a task for a target.
    * OPTIMIZED: O(1) lookup using byTarget index.
    */
@@ -164,6 +192,21 @@ export class TaskQueue implements ITaskQueue {
 
     for (const task of targetTasks) {
       if (task.type === type) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Check if there's already a build task for a specific work part.
+   */
+  hasTaskForWorkPart(target: INode, workPartIndex: number): boolean {
+    const targetTasks = this.byTarget.get(target.id);
+    if (!targetTasks) return false;
+
+    for (const task of targetTasks) {
+      if (task.type === 'build' && task.workPartIndex === workPartIndex) {
+        return true;
+      }
     }
     return false;
   }
